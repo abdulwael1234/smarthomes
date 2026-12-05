@@ -1,7 +1,9 @@
 # Where things stand
 
 Written 2026-12-05. Read [CLAUDE.md](CLAUDE.md) first for the rules that must
-not be broken; this file is the current state and what is still open.
+not be broken, and [docs/architecture.md](docs/architecture.md) for a
+component-by-component explanation of the whole system. This file is the
+current state and what is still open.
 
 ## Built and verified
 

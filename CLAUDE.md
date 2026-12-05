@@ -5,7 +5,8 @@ for a smart-home business in Egypt. Information arrives one record at a time,
 from phone calls, WhatsApp, online stores and showroom visits.
 
 Read [HANDOFF.md](HANDOFF.md) for where things currently stand and what is
-still open. This file is the standing rules.
+still open, and [docs/architecture.md](docs/architecture.md) for what every
+component is and why. This file is the standing rules.
 
 ## The shape of it
 

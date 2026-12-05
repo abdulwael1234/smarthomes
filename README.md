@@ -4,8 +4,9 @@ Everything we learn about suppliers, products, prices, calls and customers
 lives in this folder. It grows one record at a time.
 
 Picking this up after a break? [HANDOFF.md](HANDOFF.md) is the current state
-and what is still open; [CLAUDE.md](CLAUDE.md) is the rules that must not be
-broken.
+and what is still open, [docs/architecture.md](docs/architecture.md) explains
+every component and why it is there, and [CLAUDE.md](CLAUDE.md) is the rules
+that must not be broken.
 
 The six CSV files in `data/` **are** the database. They open in Excel, they
 are plain text, and nothing else holds a second copy of the truth.
