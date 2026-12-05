@@ -1,0 +1,13 @@
+# Normalise line endings for text we edit.
+* text=auto
+
+# But NOT for the data. A quoted CSV field can legitimately contain a newline
+# - a multi-line note - and line-ending conversion would rewrite the data
+# itself rather than just its formatting. These files are preserved byte for
+# byte, which is the whole point of keeping them in version control.
+data/*.csv -text
+exports/*.csv -text
+
+# Treating them as text for diffing is still useful: a price change should be
+# readable in a diff.
+data/*.csv diff

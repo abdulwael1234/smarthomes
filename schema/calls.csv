@@ -1,0 +1,1 @@
+call_id,datetime,direction,counterparty_type,supplier_id,lead_id,contact_name,phone,duration_min,topic,outcome,next_action,next_action_date,note_file,summary

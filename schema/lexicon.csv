@@ -1,0 +1,167 @@
+term_id,canonical,variants,kind,notes
+LEX-001,lamp,lamb;lmap;lampe;lamps;lamb's,product_word,Arabic has no p sound so lamb for lamp is the commonest slip
+LEX-002,bulb,bulp;balb;bolb;bublb;bulbe,product_word,
+LEX-003,plug,blug;plag;pulg;plugg,product_word,p/b
+LEX-004,panel,banel;pannel;panle;paneel,product_word,p/b
+LEX-005,power,bower;powr;pwoer,product_word,p/b
+LEX-006,strip,strib;stip;striip;stripe,product_word,p/b. LED strip
+LEX-007,spotlight,sbotlight;spot light;spotlite;sbot light,product_word,p/b
+LEX-008,switch,swich;switsh;swtich;switchs;swithc;swich's,product_word,
+LEX-009,socket,socet;sokcet;socked;sokit;soket,product_word,
+LEX-010,dimmer,dimer;dimmr;demmer;dimmber,product_word,
+LEX-011,sensor,sensr;senser;sinsor;sensore;snesor,product_word,
+LEX-012,motion,moiton;motin;mothion;moution,product_word,
+LEX-013,presence,presense;prescence;bresence,product_word,p/b
+LEX-014,curtain,curtian;curtin;kurtain;cortain;curtains,product_word,
+LEX-015,thermostat,thermostate;thermstat;termostat;thermostaat,product_word,
+LEX-016,doorbell,door bell;doorbel;dorbell;dooerbell,product_word,
+LEX-017,camera,camara;kamera;camra;cammera;camerra,product_word,
+LEX-018,gateway,gatway;gate way;gatewey,product_word,
+LEX-019,repeater,repeter;repeatr;rebeater;repeeter,product_word,p/b
+LEX-020,zigbee,zigbe;zig bee;zigby;zegbee;zibgee,product_word,
+LEX-021,bluetooth,bluetoth;blutooth;blue tooth;bluthooth,product_word,
+LEX-022,thread,thred;threed,product_word,
+LEX-023,matter,mater;mattter,product_word,
+LEX-024,valve,valv;valvee;vlave,product_word,
+LEX-025,actuator,actuater;actuatr;aktuator,product_word,
+LEX-026,relay,relai;rely;relayy,product_word,
+LEX-027,contactor,contacter;kontactor;contaktor,product_word,
+LEX-028,breaker,braker;breker;breake,product_word,
+LEX-029,dimmable,dimable;dimmible,product_word,
+LEX-030,wireless,wirless;wireles;wirelss,product_word,
+LEX-031,keypad,key pad;keybad;keypaad,product_word,p/b
+LEX-032,fingerprint,finger print;fingerbrint;fingerprnt,product_word,p/b
+LEX-033,doorlock,door lock;dorlock,product_word,
+LEX-034,deadbolt,dead bolt;deadbolt,product_word,
+LEX-035,garage,garag;garrage;garaj,product_word,
+LEX-036,shutter,shuter;shuttter;shater,product_word,
+LEX-037,blind,blinde;blnd,product_word,
+LEX-038,projector,projecter;brojector;projektor,product_word,p/b
+LEX-039,speaker,speker;sbeaker;speakar,product_word,p/b
+LEX-040,amplifier,amplifer;amblifier;amplfier,product_word,p/b
+LEX-041,intercom,inercom;intercomm;entercom,product_word,
+LEX-042,doorphone,door phone;doorfone,product_word,
+LEX-043,leak,leek;liek,product_word,water leak sensor
+LEX-044,smoke,smok;smoake,product_word,
+LEX-045,detector,detecter;detactor;dedector,product_word,
+LEX-046,siren,sirene;siran;syren,product_word,
+LEX-047,keyfob,key fob;keyfobe,product_word,
+LEX-048,transformer,transfomer;tranformer;transformor,product_word,
+LEX-049,driver,drivr;driver's,product_word,LED driver
+LEX-050,controller,controler;contoller;kontroller,product_word,
+LEX-051,module,modul;moduel;moudle,product_word,
+LEX-052,channel,chanel;chanell;channell,product_word,
+LEX-053,gang,gagn;gnag,product_word,2 gang 3 gang
+LEX-054,touch,tuch;toch;touche,product_word,
+LEX-055,remote,remot;remte;remonte,product_word,
+LEX-056,wifi,wi fi;wifii;wiifi;wify,product_word,
+LEX-057,ethernet,ethernt;etharnet;eathernet,product_word,
+LEX-058,adapter,adaptor;adapter;adabter,product_word,p/b. adaptor is a valid variant we standardise
+LEX-059,extender,extendr;extander,product_word,
+LEX-060,recessed,recesed;recessd;resessed,product_word,
+LEX-061,downlight,down light;donwlight;downlite,product_word,
+LEX-062,floodlight,flood light;fludlight;floodlite,product_word,
+LEX-063,chandelier,chandalier;shandelier;chandeleir,product_word,
+LEX-064,waterproof,water proof;waterbroof;watarproof,product_word,p/b
+LEX-065,outdoor,out door;outdor;autdoor,product_word,
+LEX-066,indoor,in door;indor,product_word,
+LEX-067,battery,batery;battary;batrey,product_word,
+LEX-068,rechargeable,rechargable;recharcheable,product_word,
+LEX-069,wireless charger,wireless charjer,product_word,
+LEX-070,hub,,product_word,Canonical on purpose so it is never turned into hue
+LEX-071,bridge,,product_word,Canonical on purpose so it is never turned into fridge
+LEX-072,fridge,,product_word,Canonical on purpose
+LEX-073,meter,,product_word,A measuring device. The length unit is metre - see LEX-121
+LEX-074,Tuya,Tuay;Toya;Tuyaa;Tuy;Touya,brand,
+LEX-075,Sonoff,Sonof;Sonnoff;Sonofff;Sonnof;Sonoof,brand,
+LEX-076,Aqara,Aquara;Akara;Aqra;Aqaara;Akqara,brand,
+LEX-077,Shelly,Shely;Shelley;Shellly;Chelly,brand,
+LEX-078,Moes,Moess;Mose;Moes',brand,
+LEX-079,Zemismart,Zemi smart;Zemismrt;Zemmismart;Zemi-smart,brand,
+LEX-080,Girier,Girrier;Gerier;Girier;Grier,brand,
+LEX-081,Broadlink,Broad link;Brodlink;Broadlinck;Broadlnk,brand,
+LEX-082,Philips,Phillips;Filips;Philps;Phillps,brand,
+LEX-083,Legrand,Legrande;Lagrand;Legarnd;Le grand,brand,
+LEX-084,Schneider,Schnieder;Shneider;Schneidar;Schnider,brand,
+LEX-085,Xiaomi,Xiomi;Xaomi;Shaomi;Xiaome,brand,
+LEX-086,Yeelight,Yee light;Yeelite;Yeelighte;Yelight,brand,
+LEX-087,eWeLink,Ewelink;E-welink;Ewlink;eWelink,brand,
+LEX-088,Hikvision,Hikvison;Hik vision;Hickvision;Hikvisoin,brand,
+LEX-089,Dahua,Dahwa;Daua;Dahuaa,brand,
+LEX-090,Ajax,Ajaks;Ajjax,brand,
+LEX-091,Somfy,Somfi;Somphy;Somfey,brand,
+LEX-092,Fibaro,Fibro;Fibarro;Fibarro,brand,
+LEX-093,TP-Link,TP Link;Tplink;Tp-link;TPlink,brand,
+LEX-094,Ubiquiti,Ubiquity;Ubiquiti;Ubiqiti,brand,
+LEX-095,Grandstream,Grand stream;Grandstrem,brand,
+LEX-096,Yale,Yalle;Yael,brand,
+LEX-097,Nuki,Nukki;Nuky,brand,
+LEX-098,Sonos,Sonoss;Sonus,brand,
+LEX-099,Hue,,brand,Canonical on purpose so it is never turned into hub
+LEX-100,Dimplus,,brand,
+LEX-101,lighting,lightning;lighiting;lightening;ligting,category,lightning is weather - the commonest category typo
+LEX-102,switches,switchs;swiches;switshes,category,
+LEX-103,sensors,sensores;sensers,category,
+LEX-104,security,securty;secuirty;securiy;sequrity,category,
+LEX-105,climate,climat;clmate;climete,category,
+LEX-106,access,acess;accses;akcess,category,
+LEX-107,energy,enrgy;energie;enargy,category,
+LEX-108,network,netwrok;netowrk;nework,category,
+LEX-109,audio,audeo;audoi;aduio,category,
+LEX-110,curtains,curtians;curtins,category,
+LEX-111,Cairo,Kairo;Cairro;Qahira;Caior,city,
+LEX-112,Giza,Gizah;Geza;Gizza;Guiza,city,
+LEX-113,Alexandria,Alexandia;Iskandaria;Alexanderia;Alex,city,
+LEX-114,Nasr City,Nasr city;Nsr City;Madinat Nasr,city,
+LEX-115,Maadi,Ma'adi;Maady;Maadii;El Maadi,city,
+LEX-116,Heliopolis,Heliopolise;Heliopolis;Masr El Gedida,city,
+LEX-117,New Cairo,New cairo;Newcairo;El Tagamoa,city,
+LEX-118,6th of October,6 October;Sixth of October;6th October,city,
+LEX-119,Obour,El Obour;Oboor;Obor,city,
+LEX-120,piece,pcs;pc;peice;piese;peises;pieces,unit,
+LEX-121,metre,meter;mtr;metres;meters,unit,Only corrected in the unit column - see LEX-073
+LEX-122,set,sets;sett,unit,
+LEX-123,licence,license;licens;lisence,unit,
+LEX-124,roll,rolls;rol,unit,
+LEX-125,box,boxs;boxes;bosx,unit,
+LEX-126,pair,pairs;pare,unit,
+LEX-127,لمبة,لمبه;لمبات;لمببة,product_word,Final ta-marbuta written as ha
+LEX-128,كاميرا,كاميره;كامرا;كاميراا,product_word,
+LEX-129,ستارة,ستاره;ستارره,product_word,
+LEX-130,حركة,حركه;حرككة,product_word,
+LEX-131,بوابة,بوابه;بواببة,product_word,
+LEX-132,شاشة,شاشه;شاششة,product_word,
+LEX-133,إنارة,اناره;إناره;انارة,product_word,
+LEX-134,كهربائي,كهربائى;كهربائي;كهربايي,product_word,Final ya written as alef maqsura
+LEX-135,مفتاح,مفتاج;مفاتح,product_word,
+LEX-136,حساس,حساث;حسااس,product_word,
+LEX-137,جرس,جرث;جررس,product_word,
+LEX-138,ذكي,ذكى;زكي,product_word,
+LEX-139,إضاءة,اضاءه;إضاءه;اضاءة,product_word,
+LEX-140,تكييف,تكيف;تكييفف,product_word,
+LEX-141,smart,,product_word,Protected: a real word everywhere in this trade
+LEX-142,home,,product_word,Protected
+LEX-143,light,,product_word,Protected. The category is lighting - LEX-101
+LEX-144,white,,product_word,Protected
+LEX-145,warm,,product_word,Protected
+LEX-146,cool,,product_word,Protected
+LEX-147,single,,product_word,Protected
+LEX-148,double,,product_word,Protected
+LEX-149,triple,,product_word,Protected
+LEX-150,wall,,product_word,Protected
+LEX-151,ceiling,,product_word,Protected
+LEX-152,glass,,product_word,Protected
+LEX-153,mini,,product_word,Protected
+LEX-154,pro,,product_word,Protected
+LEX-155,plus,,product_word,Protected
+LEX-156,max,,product_word,Protected
+LEX-157,kit,,product_word,Protected
+LEX-158,watt,,product_word,Protected
+LEX-159,volt,,product_word,Protected
+LEX-160,amp,,product_word,Protected. Not short for amplifier - LEX-040
+LEX-161,usb,,product_word,Protected
+LEX-162,wired,,product_word,Protected
+LEX-163,track,,product_word,Protected. Track lighting
+LEX-164,linear,,product_word,Protected
+LEX-165,round,,product_word,Protected
+LEX-166,square,,product_word,Protected

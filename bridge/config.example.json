@@ -1,0 +1,43 @@
+{
+  "_comment": "Copy this to config.json and edit. The bot reads config.json if it exists, otherwise falls back to this file.",
+
+  "_workspace": "Where agy runs. Holds AGENTS.md and .gemini/skills.",
+  "workspace": "D:\\SmartHomes\\agy",
+
+  "_agy_path": "Leave blank to use %LOCALAPPDATA%\\agy\\bin\\agy.exe",
+  "agy_path": "",
+
+  "_model": "Blank keeps Antigravity's default. Hydrogen is the cheapest tier and scored 7/7 on the entry behaviours that matter (asks instead of guessing, corrects spelling, invents nothing), so it is the default here. Other options: gemini-4-neon-*, gemini-4-carbon-*, claude-sonnet-5-5-*, claude-opus-5-5-*, each in low/medium/high. Try one with --model before committing to it.",
+  "model": "gemini-4-hydrogen-low",
+
+  "_process_per_session": "Each person's session gets its own worker process.",
+  "process_per_session": true,
+
+  "_sandbox": "Extra terminal restrictions inside agy. The policy already refuses shell commands; this is a second layer.",
+  "sandbox": true,
+
+  "_channels": "Discord channel ids the bot answers in. EMPTY MEANS EVERY CHANNEL IT CAN SEE - set this. Right-click a channel > Copy Channel ID (needs Developer Mode on).",
+  "channels": [],
+
+  "_allowed_user_ids": "Optional. If set, only these Discord user ids are answered; everyone else is ignored.",
+  "allowed_user_ids": [],
+
+  "_require_mention": "If true, the bot only answers when @mentioned (direct messages always work).",
+  "require_mention": false,
+
+  "_turn_timeout_seconds": "How long one message may take before giving up.",
+  "turn_timeout_seconds": 300,
+
+  "_session_idle_minutes": "After this long without a message, a person's next message starts a fresh conversation.",
+  "session_idle_minutes": 120,
+
+  "_rate_limit": "Messages per person per window. 0 turns the limit off.",
+  "rate_limit_per_user": 20,
+  "rate_limit_window_minutes": 10,
+
+  "_max_message_length": "Discord's hard limit is 2000 characters.",
+  "max_message_length": 1800,
+
+  "_attach_exports": "Upload the spreadsheet when supplier_history or item_history writes one.",
+  "attach_exports": true
+}

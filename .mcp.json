@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "smarthomes": {
+      "command": "D:\\programs\\python\\python.exe",
+      "args": ["D:\\SmartHomes\\scripts\\mcp_server.py"],
+      "env": {
+        "PYTHONIOENCODING": "utf-8",
+        "PYTHONUNBUFFERED": "1"
+      }
+    }
+  }
+}

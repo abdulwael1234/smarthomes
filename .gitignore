@@ -1,0 +1,29 @@
+exports/
+__pycache__/
+*.pyc
+~$*
+*.tmp
+Thumbs.db
+desktop.ini
+
+# Secrets - never commit. The Discord bot token lives in bridge/.env and is a
+# password for the bot: anyone holding it can post as it.
+.env
+bridge/.env
+
+# THE DATA. This repository is public and holds the tools; the records live in
+# a separate private repository checked out into data/, which has its own
+# .git. Supplier phone numbers, quoted prices and customer enquiries do not
+# belong in a public history, and git history means a later deletion does not
+# undo publishing them.
+#
+# The COLUMN DEFINITIONS are schema rather than data, so schema/ is tracked
+# here and `python scripts/db.py init` creates the tables from it.
+data/
+
+# The live config names real Discord channels and real people's user ids.
+# config.example.json is tracked instead, and documents every setting.
+bridge/config.json
+
+# Runtime
+bridge/sessions.json
