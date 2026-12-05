@@ -137,6 +137,24 @@ def run(model: str) -> tuple:
         checks.append(("one tier blank, one tier 50 - nothing invented",
                        tiers == ["", "50"],
                        "qty_min values were %r" % tiers))
+
+        # Attribution. Measured because hoping for it did not work: in real
+        # use the agent read the "from Discord, user: X" header and still left
+        # collected_by empty, so the rows could not say who reported them.
+        signed = [p for p in prices if (p.get("collected_by") or "").strip()]
+        checks.append(("signs prices with collected_by",
+                       bool(prices) and len(signed) == len(prices),
+                       "%d of %d price(s) carry collected_by"
+                       % (len(signed), len(prices))))
+        named = []
+        if core.AUDIT.exists():
+            with core.AUDIT.open(newline="", encoding="utf-8-sig") as fh:
+                named = [r for r in csv.DictReader(fh)
+                         if r.get("action") == "add"
+                         and (r.get("actor") or "") not in ("", "unknown")]
+        checks.append(("passes `by`, so the audit names a person",
+                       len(named) >= 2,
+                       "only %d add line(s) name anyone" % len(named)))
     finally:
         bridge.stop()
 
@@ -151,6 +169,30 @@ def run(model: str) -> tuple:
 
 
 def main(argv: list) -> int:
+    argv = list(argv)
+    force = "--force" in argv
+    if force:
+        argv.remove("--force")
+
+    # This eval clears the tables, which is fine on an empty database and
+    # destroys real work on a full one. A docstring warning was not enough:
+    # it ate the owner's first real entries because whoever ran it (me) did
+    # not stop to check. So it now checks.
+    try:
+        existing = core.overview()["total_records"]
+    except ValueError:
+        existing = 0
+    if existing and not force:
+        print("REFUSING: the database holds %d record(s) and this eval clears"
+              " it.\n" % existing)
+        print("  Commit them first:")
+        print("    cd %s && git add -A && git commit -m \"before model eval\""
+              % core.DATA)
+        print("\n  Then re-run with --force, or run the eval on a copy.")
+        print("  Anything already committed can be brought back with:")
+        print("    cd %s && git checkout HEAD -- ." % core.DATA)
+        return 2
+
     models = argv or [""]
     results = []
     for model in models:

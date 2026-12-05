@@ -366,6 +366,11 @@ def add_price(supplier: str, product: str, price: float, date: str = "",
               notes: str = "", by: str = "") -> dict:
     if by:
         core.set_actor(by)
+        # Whoever reported the price is who collected it. Derived rather than
+        # asked for, because measurement showed the agent reliably passes
+        # `by` and reliably forgets `collected_by` - and a price nobody can
+        # be asked about is worth noticeably less six months from now.
+        collected_by = collected_by or by
     sup, problem = _resolve("suppliers", supplier, "supplier")
     if problem:
         return problem
@@ -467,6 +472,10 @@ def log_call(contact_name: str = "", supplier: str = "", lead: str = "",
                 "lead_time_days": item.get("lead_time_days", ""),
                 "warranty_months": item.get("warranty_months", ""),
                 "confidence": item.get("confidence", ""),
+                # Same derivation as add_price: whoever reported the call
+                # collected the prices quoted on it. This is the main path
+                # for a phone-call price, so it matters more here than there.
+                "collected_by": item.get("collected_by") or by,
                 "notes": item.get("notes", "")})
             recorded.append({"price_id": row["price_id"],
                              "product": prod["name"], "price": row["price"]})

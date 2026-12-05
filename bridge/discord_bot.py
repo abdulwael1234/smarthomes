@@ -206,9 +206,14 @@ class Bridge:
         self.turn_tools[session] = []
         self.refusals[session] = []
 
-        # Naming the person in the prompt lets the agent pass `by`, but the
-        # bridge's own audit line below is what actually settles attribution.
-        framed = "[from Discord, user: %s]\n%s" % (display, text)
+        # Naming the person is not enough on its own: in real use the agent
+        # read the header and still left `by` empty, so the instruction is
+        # spelled out here as well. The bridge's own audit line below is what
+        # actually settles attribution, because it does not depend on this
+        # being obeyed.
+        framed = ('[Discord message from "%s". Pass by="%s" on every tool '
+                  'that writes, and collected_by="%s" on any price.]\n%s'
+                  % (display, display, display, text))
         timeout = float(self.cfg.get("turn_timeout_seconds", 300))
 
         try:
