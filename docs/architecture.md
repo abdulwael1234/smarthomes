@@ -171,6 +171,18 @@ Stale locks (a killed process) are broken after 30 seconds; waiting longer
 than 15 seconds raises `Busy` with a plain "try again" message rather than
 corrupting anything.
 
+Two details that look like noise and are not. **Windows raises `EACCES`, not
+`EEXIST`, when the lock file is in a delete-pending state** — which is exactly
+the moment another writer is releasing it. An earlier version caught only
+`FileExistsError` and so crashed roughly one writer in twelve under
+contention, intermittently enough to pass a single test run. And the holder
+writes a **token** into the lock, releasing it only if the token still
+matches: otherwise a process whose lock had been broken as stale would delete
+the next owner's lock on its way out, putting two writers inside at once.
+
+If you touch `write_lock()`, run `test_concurrency.py` several times, not
+once. The bug it catches is intermittent by nature.
+
 ### Audit trail
 
 `audit()` appends to `data/audit.csv`, and is called from inside `insert`,

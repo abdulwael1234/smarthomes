@@ -23,6 +23,7 @@ import sqlite3
 import threading
 import time
 import unicodedata
+import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -746,13 +747,31 @@ def write_lock(timeout: float = LOCK_TIMEOUT):
 
     DATA.mkdir(parents=True, exist_ok=True)
     deadline = time.monotonic() + timeout
+    # A token identifies this holder, so releasing the lock can only ever
+    # delete our own. Without it, a process whose lock was broken as stale
+    # would delete the next owner's lock on the way out, and two writers
+    # would be inside at once - the exact thing this is here to prevent.
+    token = "%d-%s" % (os.getpid(), uuid.uuid4().hex)
+    denied = 0
     while True:
         try:
             fd = os.open(str(LOCK), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-            os.write(fd, ("%d %f" % (os.getpid(), time.time())).encode())
-            os.close(fd)
+            try:
+                os.write(fd, token.encode())
+            finally:
+                os.close(fd)
             break
-        except FileExistsError:
+        except OSError as exc:
+            # EEXIST is the ordinary "someone else holds it". Windows also
+            # raises EACCES (PermissionError) when the file is in a
+            # delete-pending state, which is precisely the moment another
+            # writer is releasing it - so that is a retry, not a failure.
+            # Catching only FileExistsError crashed roughly one writer in
+            # twelve under load.
+            if not isinstance(exc, (FileExistsError, PermissionError)):
+                raise
+            if isinstance(exc, PermissionError):
+                denied += 1
             try:
                 if time.time() - LOCK.stat().st_mtime > LOCK_STALE:
                     LOCK.unlink()      # whoever held it is gone
@@ -760,17 +779,25 @@ def write_lock(timeout: float = LOCK_TIMEOUT):
             except OSError:
                 pass                   # vanished under us; race for it again
             if time.monotonic() > deadline:
-                raise Busy("The database is busy - another write is in "
-                           "progress. Try again in a moment.")
+                raise Busy(
+                    "The database is busy - another write is in progress. "
+                    "Try again in a moment." +
+                    (" (Permission was denied %d time(s) while waiting; if "
+                     "this keeps happening, check that %s is writable.)"
+                     % (denied, DATA) if denied else ""))
             time.sleep(0.05)
 
     _held.depth = 1
+    _held.token = token
     try:
         yield
     finally:
         _held.depth = 0
+        _held.token = None
         try:
-            LOCK.unlink()
+            # Only remove it if it is still ours.
+            if LOCK.read_text(encoding="utf-8", errors="replace") == token:
+                LOCK.unlink()
         except OSError:
             pass
 
