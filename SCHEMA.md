@@ -13,6 +13,10 @@ Conventions that hold everywhere:
   command line and the MCP server reject anything off the list, so the
   lists stay honest. Need a new value? Add it to `ENUMS` in
   `scripts/sh_core.py` - one place, both paths.
+- **The columns themselves live only in the CSV header row**, which is read at
+  runtime. Adding or renaming one means editing `schema/<table>.csv` and
+  `data/<table>.csv` together, and then describing it here. The how and the
+  traps are in [schema/README.md](schema/README.md).
 - **Names may be written in Arabic or Latin letters**, whichever the source
   used. Searching handles either and does not care about spelling; see
   [MCP.md](MCP.md). Write the name the way the supplier writes it and put

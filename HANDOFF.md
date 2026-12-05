@@ -9,7 +9,7 @@ current state and what is still open.
 
 | Piece | State |
 |---|---|
-| The six CSV tables, schema, validation, enums | working, empty, ready for real data |
+| The six CSV tables, schema, validation, enums | working; no records yet, ready for real data |
 | Spelling-tolerant Arabic/Latin matching, three score bands | 62 asserted pairs pass |
 | MCP server, 21 tools | self-test and raw JSON-RPC protocol test pass |
 | Command line (`db.py`) | 11 commands |
@@ -18,6 +18,8 @@ current state and what is still open.
 | Spelling lexicon, 166 terms | 44 corrections and 25 protected words asserted |
 | Audit trail, archive and restore | round-trip verified including Arabic and `|` in notes |
 | Discord bridge over ACP | whole chain verified end to end |
+| Discord with a real person | done 2026-12-05: entry, questions and a delete, all through Discord |
+| Version control | two repositories, both with remotes. Tools public, records private |
 
 Everything passes as of the last run:
 
@@ -29,7 +31,15 @@ bridge selftest   database reachable; file reads, shell and foreign MCP refused
 test_models       gemini-4-hydrogen-low scored 7/7
 ```
 
-The database is **empty** — headers only. The lexicon has 166 terms.
+The six tables hold **no records** — headers only. The lexicon has 166 terms.
+
+Two of the supporting files are not empty, and it is worth knowing why before
+reading anything into them: `audit.csv` (532 lines) and `_archive.csv` (252
+lines) are residue from self-tests and the Discord trial. Until real data
+arrives, `list_archived` and the audit log mostly describe tests.
+
+`data/`'s last commit still holds six leftover test rows, and the working tree
+has them deleted without that deletion being committed — open item 3.
 
 ## Facts established by probing, not by assumption
 
@@ -58,29 +68,29 @@ documentation:
 
 ## Open, waiting on the owner
 
-**1. `channels` in `bridge/config.json` is still `[]`.** The bot therefore
-answers *every* message in *every* channel it can see, and each one costs a
-full agent turn. Deliberate, for solo testing. Before anyone else joins:
-either set the channel ids, or set `"require_mention": true` (which keeps all
-channels but answers only when `@`-mentioned — direct messages always work,
-and DMs are probably the nicest way for friends to do entry).
+Three items that stood here — an empty `channels` list, Discord never having
+met a real person, and `git init` — are done. What they left behind:
 
-**2. Discord has never been tested with a real person.** The token and intents
-are verified — the bot logs in and reports its own name — but no
-message has gone through Discord itself. The test script is at the end of
-`bridge/README.md`; the sequence worth running is in the conversation: a real
-entry with a typo, then a deliberately ambiguous supplier name, then a
-question, then `!whoami`, then an attempt to make it read a file.
+**1. One channel, one person.** `config.json` now names a single channel and
+sets `require_mention: true`, so the bot no longer answers every line in every
+channel it can see. Untested from here: **two people entering at once** (the
+session key is user + channel and `--process-per-session` isolates the
+workers, so it should hold, but it has never happened), and **nobody has hit
+`needs_choice` through Discord yet** — the one path where the whole design
+depends on a cheap model stopping to ask rather than picking.
 
-**3. `git init` has been offered three times and never answered.** Nothing
-currently protects against a bad Excel save or a messy bulk edit. Single
-deletes are archived and restorable; edits now record their old value in the
-audit log but are not automatically reversible. This is the last real gap in
-the safety story and takes a minute.
+**2. No automatic backup.** Both repositories have remotes, so a push is an
+offsite copy — but nothing pushes on a schedule and `data/` has uncommitted
+changes right now. Until that is automated, the backup is exactly as good as
+the last time somebody remembered. `data/` is the whole business.
 
-**4. No offsite backup.** `data/` is the whole business.
+**3. `data/` has uncommitted deletions.** Its HEAD holds six test rows (two
+suppliers, two products, two prices of 75,000 and 3,700,000 EGP) left over
+from a Discord trial; the working tree has them removed. Commit the deletion
+or restore the rows, but do it deliberately, so the record repository's
+history says which was meant. Nothing else is waiting on this.
 
-**5. The multi-database redesign** is discussed and decided in principle but
+**4. The multi-database redesign** is discussed and decided in principle but
 not built. See [docs/multi-database-design.md](docs/multi-database-design.md).
 It is blocked on one question: **does the second database look like this one**
 (suppliers/products/prices in another trade) **or is it a different shape
@@ -106,7 +116,20 @@ schemas and separate servers.
   real.
 - **Attribution on supplier and product rows depends on the model** passing
   `by`. The bridge's own audit line does not, and is the record to trust.
-- **`data/audit.csv` grows forever.** Fine for a long time; no rotation.
+- **`data/audit.csv` grows forever**, with no rotation. Fine for a long time.
+  It is also **not a complete history**: `test_models.py` clears it along with
+  the database, which is why the six rows in `data/`'s last commit have no
+  matching audit lines.
+- **`restore_record` brings back the *most recently archived* copy of an id.**
+  With test residue in `_archive.csv`, the same id is in there many times —
+  `SUP-001` repeatedly. Read `list_archived` before restoring, or you will get
+  a test row back instead of the real one.
+- **Full delete access is not hypothetical.** On the first real Discord
+  session the user typed "clear your data base", confirmed when asked, and the
+  agent removed all six records in one turn. Everything was archived and
+  recoverable, which is precisely the mitigation the decision rested on — but
+  `restore_record` has only ever been exercised by the test suite, never in
+  anger.
 
 ## Decisions already taken, with their reasons
 
@@ -131,6 +154,7 @@ Do not quietly reverse these. Each was deliberate.
 3. The most likely next tasks are, in order: the owner's first real batch of
    data (which will expose lexicon gaps — `select typed, stored, count(*) from
    corrections group by 1,2 order by 3 desc` turns real misspellings into
-   evidence), `git init`, and then the multi-database work.
+   evidence), then settling `data/`'s uncommitted deletion, then automating
+   the push that makes the backup real, and then the multi-database work.
 4. Do not start the multi-database build without the answer to the open
    question in its design doc.

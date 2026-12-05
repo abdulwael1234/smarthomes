@@ -28,7 +28,10 @@ they do not already have, and adds a sync race to every write.
 What the idea is really reaching for is *not losing the data*. Better answers:
 
 - **A private Git repo** — offsite copy *and* "what did this look like on
-  Tuesday", which a sync service cannot give you for text.
+  Tuesday", which a sync service cannot give you for text. **Done since this
+  was written:** the records are their own private repository and the tools a
+  separate public one. Nothing pushes on a schedule yet, so the offsite part
+  is only as current as the last push.
 - **Or** keep the live database local and copy it to Drive on a schedule. A
   backup destination, not a working directory.
 

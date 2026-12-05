@@ -31,6 +31,22 @@ applies to the command line, to an agent and to Discord at once, and cannot
 drift between them. A rule written in a caller applies to one of the three
 and silently lies about the other two.
 
+Two constraints hold across every file here, and a new one has to keep them:
+
+- **Standard library only, outside `bridge/`.** `sh_core.py`, `db.py`,
+  `mcp_server.py` and the five test suites import nothing that needs
+  installing, so the MCP server starts from any agent's config on any machine
+  with a bare Python. `discord.py` is the single third-party dependency and
+  only the bridge may use it.
+- **UTF-8 at every edge.** Every entry point rewraps `sys.stdout` as UTF-8 and
+  each MCP registration sets `PYTHONIOENCODING=utf-8`. Half the data is
+  Arabic, and a bare `print()` of it raises `UnicodeEncodeError` on a Windows
+  cp1252 console. A new script needs the same preamble; `agy` showing `???`
+  instead of Arabic means the env var is missing from its server config.
+
+The interpreter on the owner's machine is `D:\programs\python\python.exe`
+(3.13), named by absolute path in `.mcp.json` and in the `agy` registration.
+
 ---
 
 ## The data
@@ -80,9 +96,16 @@ column definitions and could not run at all.
 `python scripts/db.py init` creates `data/` from these, and never overwrites
 an existing file.
 
+**So a column exists in two places and has to be changed in both.** Adding,
+renaming or reordering one means editing `schema/<table>.csv` *and*
+`data/<table>.csv` together. Edit only `data/` and a fresh checkout builds the
+old shape; edit only `schema/` and the live database never hears about it.
+`python scripts/db.py check` will not catch the mismatch, because each file is
+valid against its own header. See [schema/README.md](../schema/README.md).
+
 ---
 
-## `scripts/sh_core.py` — the engine (1640 lines)
+## `scripts/sh_core.py` — the engine (1667 lines)
 
 Everything else is a thin layer over this. It is organised in sections, and
 worth reading in this order:
@@ -94,6 +117,20 @@ registry: id prefixes, which columns accept a fixed list of values, which
 columns point at which table, which fields a search looks at and how heavily
 each counts. Adding an allowed value to an enum is a one-line change here and
 both the CLI and the MCP server pick it up.
+
+These registries are the intended edit points for most changes, and editing
+one is enough — every caller reads them:
+
+| To change | Edit |
+|---|---|
+| the values a column accepts | `ENUMS` |
+| what a search looks at, and how heavily each field counts | `SEARCH_FIELDS`, `FIELD_WEIGHTS` |
+| which columns spelling correction may touch | `FIELD_KINDS` (below, with the lexicon) |
+| what a blank field becomes on insert | `DEFAULTS` |
+| which column points at which table | `FKS` — read by `validate` and `dependents` |
+| a table's id prefix | `TABLES` |
+
+A column itself is not here: columns live in the CSV headers (above).
 
 ### Normalisation
 
@@ -248,6 +285,12 @@ Every tool returns a `status`:
 | `possible_duplicate` | this looks like something already on file |
 | `error` | nothing was written; the message says why |
 
+`needs_choice` is the engine reporting that it cannot decide, and a caller
+knows less than it does rather than more. The asymmetry is the reason: a row
+that does not get added today gets added tomorrow, while a price filed against
+the wrong supplier corrupts every comparison that supplier appears in, and
+nobody finds out for months.
+
 Grouped: finding (`db_overview`, `find_supplier`, `find_product`,
 `search_everything`), adding (`add_supplier`, `add_product`, `add_price`,
 `log_call`, `add_lead`, `add_alias`), spelling (`check_spelling`, `add_term`),
@@ -352,6 +395,30 @@ Two cost quota and start `agy`, so run them deliberately:
 | `bridge/discord_bot.py --selftest` | the whole chain: a database read works, and file reads, shell commands and foreign MCP servers are refused. The gate is also probed directly, because waiting for a model to misbehave is not a test |
 | `scripts/test_models.py` | whether a model obeys the careful parts: asks instead of guessing, splits tiers, corrects spelling, invents no minimum, signs its work. **Clears the database**, so it refuses when records exist unless given `--force` |
 
+### Running them
+
+There is no test filter. Each suite is a standalone script, so run one on its
+own rather than reaching for an option that does not exist:
+
+```
+python scripts/test_matching.py
+```
+
+Three things are worth knowing before running any of them:
+
+- **Run `test_concurrency.py` several times, not once.** The Windows
+  `EACCES`-on-delete-pending race it exists to catch is intermittent, and a
+  single green run proves little.
+- **The suites write to the real `data/` files.** `mcp_server.py --selftest`
+  adds rows through every writing tool and then archives them again, so
+  `audit.csv` and `_archive.csv` grow on every run. They already hold hundreds
+  of lines against an otherwise empty database, so expect `list_archived` and
+  the audit log to be mostly test residue until real data arrives.
+- **`test_models.py` clears the database** before and after each model, and
+  refuses to start when records exist unless given `--force`. Once there is
+  real data this is not a test to run casually, and it takes the audit log
+  with it.
+
 If a matching or lexicon test fails after a change, the change is wrong until
 proven otherwise. Do not adjust the test to match the code.
 
@@ -380,3 +447,9 @@ and would leak a timestamped record of how often data changes for no benefit.
 cd D:\SmartHomes\data && git add -A && git commit -m "..." && git push   # records
 cd D:\SmartHomes      && git add -A && git commit -m "..." && git push   # tools
 ```
+
+Each has its own remote: `smarthomes` for the tools, `smarthomes-data` for the
+records. The consequence to remember is that **`git add -A` at the root never
+includes a data change** — the outer `.gitignore` excludes `data/` — so a
+session that edits records and commits only at the root has committed nothing
+of what it changed.

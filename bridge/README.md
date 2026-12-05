@@ -39,7 +39,9 @@ it can post as it.
 (Settings → Advanced), then right-click a channel → Copy Channel ID.
 
 Leaving `channels` empty means **every channel the bot can see**, which is
-rarely what you want.
+rarely what you want. As currently set up, `config.json` names one channel and
+sets `require_mention: true`, so the bot answers only when it is mentioned,
+when you reply to one of its messages, or in a direct message.
 
 **4. Check it before inviting anyone:**
 
@@ -97,6 +99,14 @@ mean:
 - Removals, restores, edits, SQL queries and lexicon changes are logged every
   time as noteworthy.
 
+This stopped being hypothetical on the first real session. The user typed
+*"clear your data base"*, the bot asked whether that was meant, they said yes,
+and all six records went in a single turn. Every one of them was archived, so
+`restore_record` can put them back — and that is the whole reason the decision
+to allow deletion was survivable rather than a disaster. Read `list_archived`
+before restoring anything, though: test runs leave the same record ids in the
+archive several times over, and a restore takes the most recent copy.
+
 To narrow it later, take a name out of `ALLOWED_TOOLS` in `policy.py` and
 restart. Taking out `remove_record` and `update_record` leaves friends able to
 look things up and add, which is the usual arrangement.
@@ -135,9 +145,14 @@ python scripts/db.py query "select ts, actor, detail from audit where action='re
 
 Every message goes through your Antigravity quota, shared with your own `agy`
 use. `agy usage` shows where it stands. `model` in the config chooses what
-runs: data entry does not need the largest model, and `gemini-4-neon-medium`
-is the default here. `claude-sonnet-5-5-*` and the `carbon`/`hydrogen` tiers
-were also on offer.
+runs: data entry does not need the largest model, and `gemini-4-hydrogen-low`
+is the default here — the cheapest tier on offer, and it scored 7/7 on the
+entry behaviours that actually protect the database. `gemini-4-neon-*`,
+`gemini-4-carbon-*`, `claude-sonnet-5-5-*` and `claude-opus-5-5-*` are the
+other options, each in low/medium/high. Before changing it, run
+`python scripts/test_models.py <model-id>` — it scores a model on asking
+instead of guessing, splitting price tiers, correcting spelling and inventing
+nothing. Note that it clears the database to do so.
 
 The rate limit (20 messages per person per 10 minutes by default) is as much
 about quota as about abuse.

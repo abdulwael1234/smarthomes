@@ -80,7 +80,9 @@ JSON-RPC to it. No network, no API key, no database engine to install.
 | `add_alias` | Record a confirmed spelling so it matches at full strength next time. |
 
 Every writing tool takes `by` — the name of whoever the information came
-from. It ends up in `data/audit.csv`.
+from. It ends up in `data/audit.csv`. On a price row, `collected_by` is
+derived from it rather than asked for separately: measurement showed agents
+pass `by` reliably and forget `collected_by` reliably.
 
 ### Spelling
 
@@ -263,3 +265,11 @@ Run these after changing anything in `scripts/`. The matching tests are there
 to stop a tweak that fixes one spelling from quietly merging two different
 companies; the lexicon tests are there to stop automatic correction from
 turning a real word into the wrong one.
+
+Each suite is also a standalone script, so one can be run on its own —
+`python scripts/test_matching.py` — there is no filter inside them. Two things
+to know before running any of it: the self-test writes through every writing
+tool against the real `data/` files and archives what it wrote, so `audit.csv`
+and `_archive.csv` grow on every run; and `scripts/test_models.py`, which is
+deliberately not part of `db.py test`, **clears the database**. The full
+account is in [docs/architecture.md](docs/architecture.md).

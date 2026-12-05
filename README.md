@@ -9,19 +9,24 @@ every component and why it is there, and [CLAUDE.md](CLAUDE.md) is the rules
 that must not be broken.
 
 The six CSV files in `data/` **are** the database. They open in Excel, they
-are plain text, and nothing else holds a second copy of the truth.
+are plain text, and nothing else holds a second copy of the truth. `data/` is
+also its own private git repository, separate from the public one holding
+these tools - the last section of [docs/architecture.md](docs/architecture.md)
+explains why, and what that means when you commit.
 
 ## The folders
 
 | Folder | What goes in it |
 |---|---|
 | `data/` | The six tables. The real data. Back this up. |
+| `schema/` | Header-only templates. The column definitions live here - [schema/README.md](schema/README.md). |
 | `notes/` | One markdown file per call or meeting — the full story, in your own words. |
 | `raw/` | Untouched source material: screenshots, price list PDFs, store pages, exports. |
 | `scripts/` | The engine, the command line, the MCP server and the tests. |
 | `exports/` | Generated sheets and reports. Safe to delete; rebuilt on demand. |
 | `agy/` | Where the Antigravity CLI runs, with its instructions and skill. |
 | `bridge/` | The Discord bot, so other people can add things without this machine. |
+| `docs/` | Why things are the way they are: every component, and the multi-database design. |
 
 An agent reaches the database through the MCP server, which hands it 21 typed
 tools instead of the raw files — see [MCP.md](MCP.md).
@@ -89,7 +94,7 @@ python scripts/db.py supplier "nour"    # one supplier's full history + sheet
 python scripts/db.py item "2 gang switch"   # one product's full history + sheet
 python scripts/db.py followups          # calls and leads waiting on us
 python scripts/db.py test               # run all five test suites
-python scripts/test_models.py           # does a model behave well enough for entry
+python scripts/test_models.py           # does a model behave well enough (clears the database)
 python scripts/db.py build              # write exports/smarthomes.db
 python scripts/db.py query "select supplier, price from offers order by price"
 ```
