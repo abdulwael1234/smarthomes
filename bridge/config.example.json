@@ -22,7 +22,7 @@
   "_allowed_user_ids": "Optional. If set, only these Discord user ids are answered; everyone else is ignored.",
   "allowed_user_ids": [],
 
-  "_require_mention": "If true, the bot only answers when @mentioned (direct messages always work).",
+  "_require_mention": "If true, the bot only answers when @mentioned, when you REPLY to one of its messages, or in a direct message. Worth turning on in a channel where people also talk to each other - otherwise it answers every line of their conversation. Replies count so that answering its 'which Noor do you mean?' does not need a tag.",
   "require_mention": false,
 
   "_turn_timeout_seconds": "How long one message may take before giving up.",

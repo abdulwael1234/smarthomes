@@ -430,14 +430,34 @@ def run_bot(cfg: dict) -> int:
                      if str(u).strip()}
     limit = int(cfg.get("max_message_length", 1800))
 
+    # The bot's own recent messages, so a reply to one counts as being
+    # addressed to it even when Discord does not resolve the reference.
+    bot_said = deque(maxlen=500)
+
     def key_for(message) -> str:
-        return "u%s" % message.author.id
+        # Per person AND per channel. One database per channel is where this
+        # is heading, and a session that followed someone between channels
+        # would carry one database's context into another's conversation.
+        return "u%s-c%s" % (message.author.id, message.channel.id)
+
+    def is_reply_to_bot(message) -> bool:
+        ref = getattr(message, "reference", None)
+        if ref is None:
+            return False
+        if getattr(ref, "message_id", None) in bot_said:
+            return True
+        resolved = getattr(ref, "resolved", None)
+        author = getattr(resolved, "author", None)
+        return author is not None and author.id == client.user.id
 
     async def send(channel, text: str, files=None):
         pieces = chunk(text, limit) or ["(nothing to say)"]
         for i, piece in enumerate(pieces):
-            await channel.send(piece,
-                               files=files if i == len(pieces) - 1 else None)
+            sent = await channel.send(
+                piece, files=files if i == len(pieces) - 1 else None)
+            # Remember it, so a reply to it is recognised as addressed to us.
+            if sent is not None:
+                bot_said.append(sent.id)
 
     @client.event
     async def on_ready():
@@ -458,7 +478,12 @@ def run_bot(cfg: dict) -> int:
         text = (message.content or "").strip()
         mentioned = client.user in getattr(message, "mentions", [])
         is_dm = getattr(message.channel, "guild", None) is None
-        if cfg.get("require_mention") and not mentioned and not is_dm:
+        # A reply to the bot is as clear an address as a mention, and it is
+        # what someone naturally does when answering "which Noor do you
+        # mean?" - requiring a tag at exactly that moment is the worst place
+        # to put friction.
+        if cfg.get("require_mention") and not (mentioned or is_dm
+                                               or is_reply_to_bot(message)):
             return
         if mentioned:
             text = text.replace("<@%s>" % client.user.id, "").strip()
@@ -484,13 +509,19 @@ def run_bot(cfg: dict) -> int:
                 % (display, message.author.id))
             return
         if low in ("!help", "!commands"):
+            how = ("Mention me, or **reply** to one of my messages.\n\n"
+                   if cfg.get("require_mention")
+                   else "Just talk to me in this channel.\n\n")
             await message.channel.send(
-                "Just talk to me normally:\n"
+                how +
                 "- *\"Noor quoted 850 for the 2 gang switch, 790 over 50\"*\n"
                 "- *\"what should we pay for motion sensors?\"*\n"
                 "- *\"a customer called about a villa in Maadi\"*\n\n"
-                "`!reset` starts a fresh conversation, `!whoami` shows how "
-                "your entries are signed.")
+                "I look everything up fresh every time, so I will not quote "
+                "you a price from earlier in our chat - other people are "
+                "adding prices too.\n\n"
+                "`!reset` forgets our conversation and starts clean. "
+                "`!whoami` shows how your entries are signed.")
             return
 
         if bridge.rate_limited(key):

@@ -129,3 +129,7 @@ If they want the fuller picture, `item_history`.
   Python tools yourself. If a tool seems broken, say so and stop.
 - Do not batch up work and write it later. Record each thing as you learn it.
 - Do not guess an id. Ids come from a search, never from memory or a pattern.
+- **Do not answer a question about the database from the conversation.** Call
+  the tool, every time. Several people write to this database at once, so
+  anything you remember from earlier may already be out of date. Your memory
+  says what was *said*; only the tools say what is *true*.
