@@ -25,5 +25,11 @@ data/
 # config.example.json is tracked instead, and documents every setting.
 bridge/config.json
 
+# THE WEBSITE. Its own repository, checked out into webSite/ with its own .git,
+# for the same reason data/ is: a different audience and a different history.
+# It reaches the database only through `db.py export-web`, never by reading
+# data/ itself.
+webSite/
+
 # Runtime
 bridge/sessions.json
