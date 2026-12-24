@@ -93,9 +93,10 @@ python scripts/db.py best "2 gang switch"   # every live offer for one item
 python scripts/db.py supplier "nour"    # one supplier's full history + sheet
 python scripts/db.py item "2 gang switch"   # one product's full history + sheet
 python scripts/db.py followups          # calls and leads waiting on us
-python scripts/db.py test               # run all five test suites
+python scripts/db.py test               # run all six test suites
 python scripts/test_models.py           # does a model behave well enough (clears the database)
 python scripts/db.py build              # write exports/smarthomes.db
+python scripts/db.py export-web --ids PRD-001 --out products.json   # public facts for the website
 python scripts/db.py query "select supplier, price from offers order by price"
 ```
 

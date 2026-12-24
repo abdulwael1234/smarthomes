@@ -55,10 +55,13 @@ Each of these has a scar behind it, kept in
 ## Before saying anything works
 
 ```
-python scripts/db.py test      # 5 suites, offline, no quota, ~90s
+python scripts/db.py test      # 6 suites, offline, no quota, ~90s
 python scripts/db.py check     # the data itself: typos, bad links, dupe ids
 python bridge/policy.py        # what the Discord agent may do
 ```
+
+**Run `db.py test` in a copy, never on the live `data/`**: it now holds real
+records, and three of the suites write to it (HANDOFF.md says how).
 
 No test filter: each suite is a standalone script, so run one on its own
 (`python scripts/test_matching.py`), and run `test_concurrency.py` several

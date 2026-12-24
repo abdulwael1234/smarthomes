@@ -18,12 +18,16 @@ the two can never disagree about what is valid.
   python scripts/db.py followups                  what is waiting on us
   python scripts/db.py query "select * from offers order by price"
   python scripts/db.py build                      write exports/smarthomes.db
+  python scripts/db.py export-web --ids PRD-001,PRD-002 --out products.json
+                                                  public facts for the website
 """
 from __future__ import annotations
 
+import argparse
 import io
 import os
 import sys
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -329,12 +333,24 @@ def cmd_build(args):
     return 0
 
 
+def cmd_export_web(args):
+    """Normally run by the website's `npm run sync:products`, not by hand."""
+    parser = argparse.ArgumentParser(prog="db.py export-web")
+    parser.add_argument("--ids", required=True,
+                        help="product ids with commas between; '' for none")
+    parser.add_argument("--out", required=True, type=Path)
+    opts = parser.parse_args(args)
+    count = core.write_web_products(opts.ids.split(","), opts.out)
+    print("Wrote %d product(s) to %s" % (count, opts.out))
+    return 0
+
+
 def cmd_test(args):
     import subprocess
     here = os.path.dirname(os.path.abspath(__file__))
     rc = 0
-    for script in ("test_matching.py", "test_lexicon.py", "test_concurrency.py",
-                   "mcp_server.py", "test_protocol.py"):
+    for script in ("test_matching.py", "test_lexicon.py", "test_export.py",
+                   "test_concurrency.py", "mcp_server.py", "test_protocol.py"):
         extra = ["--selftest"] if script == "mcp_server.py" else []
         print("=== %s %s ===" % (script, " ".join(extra)))
         rc |= subprocess.call([sys.executable, os.path.join(here, script)]
@@ -348,6 +364,7 @@ COMMANDS = {
     "best": cmd_best, "supplier": cmd_supplier, "item": cmd_item,
     "followups": cmd_followups, "query": cmd_query, "q": cmd_query,
     "build": cmd_build, "test": cmd_test, "init": cmd_init,
+    "export-web": cmd_export_web,
 }
 
 if __name__ == "__main__":

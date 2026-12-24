@@ -1625,6 +1625,53 @@ def best_price(product_id: str, qty: float | None = None) -> list[dict]:
              "notes": o.get("notes", "")} for o in out]
 
 
+# ------------------------------------------------------------------- website
+# The only columns the public website may hold. A whitelist, so a column added
+# to products.csv later stays private until someone puts it here on purpose.
+# `aka` is out because it holds shop titles and other spellings, and `notes`
+# because it may hold anything. The website's own schema refuses any other key
+# (webSite/src/lib/schemas/product.ts), so change the two together.
+WEB_COLUMNS = ("product_id", "name", "category", "subcategory", "brand",
+               "model", "protocol", "power", "specs", "unit")
+
+
+def web_products(ids: list[str]) -> list[dict]:
+    """The public facts of these products, in id order.
+
+    Reads products.csv and nothing else, so prices and suppliers have no way
+    in. An id that is not there is an error and never a gap: the website would
+    go on to build a page about nothing.
+    """
+    gone = [c for c in WEB_COLUMNS if c not in header("products")]
+    if gone:
+        raise ValueError("products.csv has no column %s, which the website "
+                         "needs." % ", ".join(gone))
+    wanted = {i.strip().upper() for i in ids if i.strip()}
+    found = {r["product_id"].strip().upper(): r for r in rows("products")}
+    missing = sorted(wanted - found.keys())
+    if missing:
+        raise ValueError("Not in products.csv: %s. Mistyped, or archived "
+                         "since?" % ", ".join(missing))
+    # Shortest first, so that PRD-1000 comes after PRD-999.
+    return [{c: found[i][c].strip() for c in WEB_COLUMNS}
+            for i in sorted(wanted, key=lambda i: (len(i), i))]
+
+
+def write_web_products(ids: list[str], out: Path) -> int:
+    """Write them as the website's products.json. Returns how many.
+
+    The website commits this file, so the same products always give the same
+    bytes, with LF endings on Windows too: a refresh then shows only what
+    really changed.
+    """
+    records = web_products(ids)
+    tmp = out.with_name(out.name + ".tmp")
+    tmp.write_bytes((json.dumps(records, ensure_ascii=False, indent=2)
+                     + "\n").encode("utf-8"))
+    tmp.replace(out)
+    return len(records)
+
+
 def check_all() -> list[str]:
     problems = []
     ids: dict[str, set] = {}
