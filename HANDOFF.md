@@ -9,10 +9,11 @@ current state and what is still open.
 
 | Piece | State |
 |---|---|
-| The six CSV tables, schema, validation, enums | working; no records yet, ready for real data |
+| The six CSV tables, schema, validation, enums | working, and holding real suppliers, products and prices |
 | Spelling-tolerant Arabic/Latin matching, three score bands | 62 asserted pairs pass |
 | MCP server, 21 tools | self-test and raw JSON-RPC protocol test pass |
-| Command line (`db.py`) | 11 commands |
+| Command line (`db.py`) | 13 commands |
+| Website export (`db.py export-web`) | public product facts only; its test plants secrets and looks for them |
 | Antigravity CLI setup (`agy/`) | registered user-level, `AGENTS.md` + skill |
 | Concurrent-write safety | 12 simultaneous processes, 12 distinct ids |
 | Spelling lexicon, 166 terms | 44 corrections and 25 protected words asserted |
@@ -31,15 +32,15 @@ bridge selftest   database reachable; file reads, shell and foreign MCP refused
 test_models       gemini-4-hydrogen-low scored 7/7
 ```
 
-The six tables hold **no records** — headers only. The lexicon has 166 terms.
+**The tables hold real records now** (since 2026-12-24 at the latest), and
+**`db.py test` must not be run against them.** `test_protocol.py` expects an
+empty database, so it fails, and three suites write their test rows into the
+live files before archiving them. Until that is fixed, copy `scripts/`,
+`schema/` and `bridge/` to a temporary folder, run `db.py init` there, and test
+in the copy.
 
-Two of the supporting files are not empty, and it is worth knowing why before
-reading anything into them: `audit.csv` (532 lines) and `_archive.csv` (252
-lines) are residue from self-tests and the Discord trial. Until real data
-arrives, `list_archived` and the audit log mostly describe tests.
-
-`data/`'s last commit still holds six leftover test rows, and the working tree
-has them deleted without that deletion being committed — open item 3.
+`audit.csv` and `_archive.csv` begin with residue from self-tests and the
+Discord trial, so their oldest entries mostly describe tests.
 
 ## Facts established by probing, not by assumption
 
@@ -80,15 +81,12 @@ workers, so it should hold, but it has never happened), and **nobody has hit
 depends on a cheap model stopping to ask rather than picking.
 
 **2. No automatic backup.** Both repositories have remotes, so a push is an
-offsite copy — but nothing pushes on a schedule and `data/` has uncommitted
-changes right now. Until that is automated, the backup is exactly as good as
+offsite copy — but nothing pushes on a schedule. In December real entries sat
+on this one machine, uncommitted, until 2026-12-24. Until that is automated, the backup is exactly as good as
 the last time somebody remembered. `data/` is the whole business.
 
-**3. `data/` has uncommitted deletions.** Its HEAD holds six test rows (two
-suppliers, two products, two prices of 75,000 and 3,700,000 EGP) left over
-from a Discord trial; the working tree has them removed. Commit the deletion
-or restore the rows, but do it deliberately, so the record repository's
-history says which was meant. Nothing else is waiting on this.
+**3. The test suites need their own data folder**, as described at the top.
+`test_export.py` already builds one, and the others can follow it.
 
 **4. The multi-database redesign** is discussed and decided in principle but
 not built. See [docs/multi-database-design.md](docs/multi-database-design.md).
@@ -149,12 +147,12 @@ Do not quietly reverse these. Each was deliberate.
 ## If you are a fresh session picking this up
 
 1. Read `CLAUDE.md`, then this file.
-2. `python scripts/db.py check` and `python scripts/db.py test` to confirm
-   nothing has rotted.
+2. `python scripts/db.py check` to confirm nothing has rotted. Run the test
+   suites in a copy, never on the live data (see above).
 3. The most likely next tasks are, in order: the owner's first real batch of
    data (which will expose lexicon gaps — `select typed, stored, count(*) from
    corrections group by 1,2 order by 3 desc` turns real misspellings into
-   evidence), then settling `data/`'s uncommitted deletion, then automating
+   evidence), then giving the test suites their own data folder, then automating
    the push that makes the backup real, and then the multi-database work.
 4. Do not start the multi-database build without the answer to the open
    question in its design doc.

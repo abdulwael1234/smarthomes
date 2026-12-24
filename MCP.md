@@ -243,11 +243,12 @@ of the two is missing. `scripts/test_matching.py` prints these cases under
 python scripts/db.py test
 ```
 
-Runs all five suites:
+Runs all six suites:
 
 - `test_matching.py` — 62 real spelling pairs, each asserted into its band.
 - `test_lexicon.py` — the corrections it must make, and the words it must
   leave alone.
+- `test_export.py` — only the agreed columns can leave for the website.
 - `test_concurrency.py` — twelve processes writing at the same instant.
 - `mcp_server.py --selftest` — calls all 21 tools against the real files,
   checks bad input is refused, then removes what it wrote.

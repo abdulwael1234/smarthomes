@@ -34,7 +34,7 @@ and silently lies about the other two.
 Two constraints hold across every file here, and a new one has to keep them:
 
 - **Standard library only, outside `bridge/`.** `sh_core.py`, `db.py`,
-  `mcp_server.py` and the five test suites import nothing that needs
+  `mcp_server.py` and the six test suites import nothing that needs
   installing, so the MCP server starts from any agent's config on any machine
   with a bare Python. `discord.py` is the single third-party dependency and
   only the bridge may use it.
@@ -255,6 +255,18 @@ write Excel-friendly sheets to `exports/`. `best_price()` is keyed by
 cheapest-per-date across at least two distinct dates — an earlier version
 compared across suppliers and reported "up 25%" from a single day's quotes.
 
+### The website export
+
+`web_products()` is the only way anything leaves for the public website. It
+opens `products.csv` alone and copies the columns in `WEB_COLUMNS`, for the
+ids it is given. The website chooses the ids and runs it, through
+`npm run sync:products`. It is not an MCP tool, because publishing is not
+something a chat message should be able to do.
+
+It guards columns, not words: a supplier's name written inside a product's
+`name` or `brand` goes out with it. Choosing what to publish is where that
+gets caught.
+
 ---
 
 ## The three ways in
@@ -262,9 +274,9 @@ compared across suppliers and reported "up 25%" from a single day's quotes.
 ### `scripts/db.py` — the command line (364 lines)
 
 A thin layer for the owner's own work. `init check stats find add best
-supplier item followups query build test`. Accepts `supplier=` and `product=`
+supplier item followups query build export-web test`. Accepts `supplier=` and `product=`
 by name, resolved fuzzily, so nobody has to know an id. `db.py test` runs the
-five offline suites.
+six offline suites.
 
 Preferred over a tool round-trip for Claude's own work: shelling out is
 cheaper.
@@ -377,12 +389,13 @@ these instructions govern Discord users too.
 
 ## The tests, and what each is for
 
-Five run offline, cost nothing and are fast (`python scripts/db.py test`):
+Six run offline, cost nothing and are fast (`python scripts/db.py test`):
 
 | Suite | What it protects |
 |---|---|
 | `test_matching.py` | 62 real spelling pairs, each asserted into its band. Stops a tweak that fixes one spelling from quietly merging two companies |
 | `test_lexicon.py` | what must be corrected and, more importantly, what must be left alone — including every canonical term against every other |
+| `test_export.py` | the website whitelist. Plants a secret in every private column and looks for it in the output. The one suite that never touches `data/` |
 | `test_concurrency.py` | twelve real processes writing at the same instant. Fails against the pre-lock code, which is the point |
 | `mcp_server.py --selftest` | all 21 tools against the real files, bad input refused, then cleans up |
 | `test_protocol.py` | launches the server as a separate process and talks raw JSON-RPC, the way an agent does |
@@ -411,9 +424,9 @@ Three things are worth knowing before running any of them:
   single green run proves little.
 - **The suites write to the real `data/` files.** `mcp_server.py --selftest`
   adds rows through every writing tool and then archives them again, so
-  `audit.csv` and `_archive.csv` grow on every run. They already hold hundreds
-  of lines against an otherwise empty database, so expect `list_archived` and
-  the audit log to be mostly test residue until real data arrives.
+  `audit.csv` and `_archive.csv` grow on every run. The database holds real
+  records now, so run them in a copy: [HANDOFF.md](../HANDOFF.md) says how.
+  `test_export.py` is the exception, and builds its own tables.
 - **`test_models.py` clears the database** before and after each model, and
   refuses to start when records exist unless given `--force`. Once there is
   real data this is not a test to run casually, and it takes the audit log
